@@ -22,6 +22,9 @@ export function ErrorCard({ errorState, onRetry, lastInput }: ErrorCardProps) {
   const [showDetails, setShowDetails] = useState(false);
 
   const isMalformed = errorState.status === 422 || errorState.code === "MALFORMED_AI_OUTPUT";
+  const hasDetails = errorState.details !== undefined && errorState.details !== null;
+  const hasRawOutput = typeof errorState.rawOutput === "string" && errorState.rawOutput.length > 0;
+  const canShowTechnicalDetails = hasDetails || hasRawOutput;
 
   return (
     <div className="glass-panel p-6 sm:p-8 rounded-2xl shadow-2xl border border-rose-500/30 bg-rose-950/20 space-y-5 animate-fadeIn">
@@ -77,7 +80,7 @@ export function ErrorCard({ errorState, onRetry, lastInput }: ErrorCardProps) {
         </button>
 
         {/* Developer Technical Details Toggle */}
-        {(errorState.details || errorState.rawOutput) && (
+        {canShowTechnicalDetails && (
           <button
             type="button"
             onClick={() => setShowDetails(!showDetails)}
@@ -91,9 +94,9 @@ export function ErrorCard({ errorState, onRetry, lastInput }: ErrorCardProps) {
       </div>
 
       {/* Expandable Technical Details */}
-      {showDetails && (errorState.details || errorState.rawOutput) && (
+      {showDetails && canShowTechnicalDetails && (
         <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3 font-mono text-xs animate-fadeIn">
-          {errorState.details && (
+          {hasDetails && (
             <div className="space-y-1">
               <span className="text-amber-400 font-semibold block">Validation Breakdown:</span>
               <pre className="text-slate-300 overflow-x-auto text-[11px] p-2 rounded bg-slate-900 border border-slate-800">
@@ -102,7 +105,7 @@ export function ErrorCard({ errorState, onRetry, lastInput }: ErrorCardProps) {
             </div>
           )}
 
-          {errorState.rawOutput && (
+          {hasRawOutput && (
             <div className="space-y-1">
               <span className="text-rose-400 font-semibold block">Raw Model Output:</span>
               <pre className="text-slate-400 overflow-x-auto text-[11px] max-h-48 p-2 rounded bg-slate-900 border border-slate-800">
